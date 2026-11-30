@@ -114,5 +114,15 @@ export default async function (request: ZuploRequest, context: ZuploContext) {
     }
   );
 
+  if (!response.ok) {
+    return new Response(
+      JSON.stringify({ error: "Failed to create consumer with API key" }),
+      {
+        status: 500,
+        headers: { "Content-Type": "application/json" }
+      }
+    );
+  }
+
   return response.json();
 }
