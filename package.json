@@ -6,7 +6,8 @@
     "scripts": {
         "dev": "zuplo dev",
         "test": "zuplo test",
-        "docs": "npm run dev --workspace docs"
+        "docs": "npm run dev --workspace docs",
+        "test:unit": "node --import ./test/zuplo-runtime-stub/register.mjs --experimental-strip-types --test test/*.test.ts"
     },
     "dependencies": {
         "zuplo": "^6"
