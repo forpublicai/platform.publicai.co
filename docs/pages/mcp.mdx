@@ -1,0 +1,178 @@
+# Model Context Protocol (MCP)
+
+Connect your AI coding assistant or autonomous agent directly to the Public AI Inference Utility using our hosted **Model Context Protocol (MCP)** server.
+
+With the Public AI MCP server, your assistant can:
+- Discover available models, compare pricing ($/1M tokens), and inspect live uptime and latency
+- Pull open-source model metadata from Hugging Face (licenses, languages, architectures, parameter counts, model cards)
+- Generate ready-to-use OpenAI SDK / cURL integration snippets with the required `User-Agent` header
+- Check your prepaid wallet balance, current-period token usage, invoices, and trigger guarded credit top-ups
+- Run lightweight test chat completions directly against Public AI models
+
+## Server Endpoint
+
+| Property | Value |
+| :--- | :--- |
+| **MCP URL** | `https://mcp.publicai.co/mcp` |
+| **Transport** | Streamable HTTP (`POST`) |
+| **Authentication** | Optional for discovery tools; `Authorization: Bearer YOUR_API_KEY` required for account, billing, top-up, and inference tools |
+
+Need an API key? Create one in [Account → API Keys](/settings/api-keys) (new accounts include $2 of free starter credit).
+
+---
+
+## Connect Common AI Tools
+
+### Claude Code
+
+Run this command in your terminal (replace `YOUR_API_KEY` or export `PUBLICAI_API_KEY`):
+
+```bash
+claude mcp add --transport http publicai https://mcp.publicai.co/mcp \
+  -H "Authorization: Bearer $PUBLICAI_API_KEY"
+```
+
+For read-only model discovery without an API key:
+
+```bash
+claude mcp add --transport http publicai https://mcp.publicai.co/mcp
+```
+
+### Claude Desktop
+
+Add the server under **Settings → Connectors → Add custom connector** using `https://mcp.publicai.co/mcp`, or configure it in `claude_desktop_config.json` via `mcp-remote`:
+
+```json
+{
+  "mcpServers": {
+    "publicai": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://mcp.publicai.co/mcp",
+        "--header",
+        "Authorization: Bearer ${PUBLICAI_API_KEY}"
+      ],
+      "env": {
+        "PUBLICAI_API_KEY": "YOUR_API_KEY"
+      }
+    }
+  }
+}
+```
+
+### Cursor
+
+Add to `~/.cursor/mcp.json` (global) or `.cursor/mcp.json` (per project):
+
+```json
+{
+  "mcpServers": {
+    "publicai": {
+      "url": "https://mcp.publicai.co/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_API_KEY"
+      }
+    }
+  }
+}
+```
+
+### VS Code / GitHub Copilot
+
+Add to `.vscode/mcp.json` in your workspace:
+
+```json
+{
+  "servers": {
+    "publicai": {
+      "type": "http",
+      "url": "https://mcp.publicai.co/mcp",
+      "headers": {
+        "Authorization": "Bearer ${input:publicai_api_key}"
+      }
+    }
+  },
+  "inputs": [
+    {
+      "id": "publicai_api_key",
+      "type": "promptString",
+      "description": "Public AI API Key",
+      "password": true
+    }
+  ]
+}
+```
+
+### OpenAI Codex CLI
+
+```bash
+codex mcp add publicai --url https://mcp.publicai.co/mcp \
+  --bearer-token-env-var PUBLICAI_API_KEY
+```
+
+### Test Directly with `curl`
+
+Verify the server responds to `tools/list`:
+
+```bash
+curl -s -X POST https://mcp.publicai.co/mcp \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'
+```
+
+---
+
+## Available Tools
+
+### Discovery & Status (No API Key Required)
+
+| Tool | Description |
+| :--- | :--- |
+| `list_models` | List active Public AI API models with pricing ($/1M tokens), context lengths, capabilities, live operational status, and Hugging Face repo IDs. Filter by `provider`, `search`, `capability`, `max_input_price_per_million`, `min_context_length`, or `only_operational`. |
+| `get_model_details` | Fetch full pricing, context length, live status/TTFT, and cached Hugging Face Hub metadata (license, languages, architecture, parameter count, downloads, optional `include_hf_readme`). |
+| `get_model_pricing` | Compare per-1M-token input/output pricing across models, with an optional cost calculator (`estimated_input_tokens`, `estimated_output_tokens`). |
+| `get_service_status` | Live operational health, 30-day uptime percentage, current/average time-to-first-token (TTFT), and optional 30-day history (`include_history`). |
+| `get_integration_snippet` | Generate copy-pasteable code snippets for `curl`, `python_openai`, `typescript_openai`, `litellm`, or `vercel_ai_sdk`, pre-configured with the Public AI base URL and required `User-Agent` header. |
+
+### Account, Billing & Agentic Top-Up (API Key Required)
+
+| Tool | Description |
+| :--- | :--- |
+| `get_account_balance` | View your active prepaid wallet balance, saved card summary, agentic top-up limits, and Lago billing portal URL. |
+| `get_usage_summary` | Inspect current billing period usage by model/metric, or pass up to 80 `request_ids` to look up exact per-request costs. |
+| `get_billing_history` | Paginated wallet transactions (top-ups, starter grants) and Lago invoices with PDF download links. |
+| `top_up_credits` | Agentically purchase prepaid credits ($5–$100 per call) using your saved card on file. Requires a unique `idempotency_key` (min 8 chars) and enforces a $200/day cap and 5-minute cooldown. If no card is on file, returns a Stripe `checkout_url`. |
+| `get_payment_setup_url` | Generate a Stripe Checkout URL to add a payment method, plus your Lago billing portal URL. |
+
+### Inference (API Key Required)
+
+| Tool | Description |
+| :--- | :--- |
+| `run_chat_completion` | Run a quick non-streaming chat completion (capped at 4,096 output tokens) for testing models or delegating short tasks. For production or streaming workloads, call `POST https://api.publicai.co/v1/chat/completions` directly. |
+
+---
+
+## Resources & Prompts
+
+### MCP Resources
+- `publicai://models` — Live JSON catalog of active models
+- `publicai://status` — Live service health and 30-day uptime telemetry
+- `publicai://docs/llms` — Concise Markdown API quick reference
+
+### MCP Prompts
+- `recommend-model` — Guided workflow to pick the best Public AI model for your task, languages, and budget
+- `integrate-publicai` — Guided workflow to wire Public AI's OpenAI-compatible API into your codebase
+- `check-billing-and-topup` — Audit balance and usage, and top up credits if below a target threshold
+
+---
+
+## Example Prompts to Try
+
+Once connected in Claude Code, Cursor, or Claude Desktop, try asking:
+
+- *"List all currently operational Public AI models under $0.50 per 1M input tokens and check which ones have an Apache 2.0 license."*
+- *"Estimate how much 2M input tokens and 500K output tokens will cost on `swiss-ai/apertus-v1.5-70b`, and generate a Python OpenAI SDK snippet for it."*
+- *"Check my Public AI wallet balance and current-period usage. If my balance is below $5, top up $10."*

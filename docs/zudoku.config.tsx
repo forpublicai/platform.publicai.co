@@ -107,6 +107,7 @@ const config: ZudokuConfig = {
       icon: "book",
       items: [
         { type: "doc", file: "docs", label: "Quick Start" },
+        { type: "doc", file: "mcp", label: "MCP" },
         { type: "doc", file: "models", label: "Available Models" },
         { type: "doc", file: "plans", label: "Plans & Rate Limits" },
         { type: "doc", file: "inference-partners-faq", label: "Inference Partners FAQ" },
