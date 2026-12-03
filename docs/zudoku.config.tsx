@@ -147,9 +147,9 @@ const config: ZudokuConfig = {
   ],
   authentication: {
     type: "auth0",
-    domain: "login.publicai.co",
-    clientId: "GsHpOedTKzJpnKlQIIeXDBKjssyOmOsj",
-    audience: "https://docs.publicai.company/api",
+    domain: process.env.ZUPLO_PUBLIC_AUTH0_DOMAIN ?? "login.publicai.co",
+    clientId: process.env.ZUPLO_PUBLIC_AUTH0_CLIENT_ID ?? "GsHpOedTKzJpnKlQIIeXDBKjssyOmOsj",
+    audience: process.env.ZUPLO_PUBLIC_AUTH0_AUDIENCE ?? "https://docs.publicai.company/api",
     redirectToAfterSignIn: "/account/billing",
     redirectToAfterSignUp: "/account/billing",
     protectedRoutes: ["/account/billing", "/settings/api-keys"],
