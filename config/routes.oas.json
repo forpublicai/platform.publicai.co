@@ -144,7 +144,7 @@
             "export": "urlForwardHandler",
             "module": "$import(@zuplo/runtime)",
             "options": {
-              "baseUrl": "$env(LITELLM_API_BASE)"
+              "baseUrl": "${env.LITELLM_API_BASE || 'https://api-internal.publicai.co'}"
             }
           },
           "policies": {
@@ -174,7 +174,7 @@
             "export": "urlRewriteHandler",
             "module": "$import(@zuplo/runtime)",
             "options": {
-              "rewritePattern": "$env(LITELLM_API_BASE)/v1/chat/completions"
+              "rewritePattern": "${env.LITELLM_API_BASE || 'https://api-internal.publicai.co'}/v1/chat/completions"
             }
           },
           "policies": {
@@ -205,7 +205,7 @@
             "export": "urlRewriteHandler",
             "module": "$import(@zuplo/runtime)",
             "options": {
-              "rewritePattern": "$env(LITELLM_API_BASE)/v1/completions"
+              "rewritePattern": "${env.LITELLM_API_BASE || 'https://api-internal.publicai.co'}/v1/completions"
             }
           },
           "policies": {
