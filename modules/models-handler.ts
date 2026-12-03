@@ -27,16 +27,18 @@ export default async function (
   context.log.info("Models handler called");
 
   try {
+    const litellmBase = environment.LITELLM_API_BASE || "https://api-internal.publicai.co";
+
     // Fetch both models list and model info in parallel
     const [modelsResponse, modelInfoResponse] = await Promise.all([
-      fetch("https://api-internal.publicai.co/v1/models", {
+      fetch(`${litellmBase}/v1/models`, {
         method: "GET",
         headers: {
           "Authorization": `Bearer ${environment.LITELLM_PRICING_KEY}`,
           "Content-Type": "application/json",
         }
       }),
-      fetch("https://api-internal.publicai.co/v1/model/info", {
+      fetch(`${litellmBase}/v1/model/info`, {
         method: "GET",
         headers: {
           "Authorization": `Bearer ${environment.LITELLM_PRICING_KEY}`,

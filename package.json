@@ -7,7 +7,8 @@
         "dev": "zuplo dev",
         "test": "zuplo test",
         "docs": "npm run dev --workspace docs",
-        "test:unit": "node --import ./test/zuplo-runtime-stub/register.mjs --experimental-strip-types --test test/*.test.ts"
+        "test:unit": "node --import ./test/zuplo-runtime-stub/register.mjs --experimental-strip-types --test test/*.test.ts",
+        "test:mcp": "esbuild tests/mcp.test.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/mcp.test.mjs && node --test dist/mcp.test.mjs"
     },
     "dependencies": {
         "zuplo": "^6"

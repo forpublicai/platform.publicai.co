@@ -7,9 +7,11 @@ export default async function (
   context.log.info("Pricing handler called");
 
   try {
+    const litellmBase = environment.LITELLM_API_BASE || "https://api-internal.publicai.co";
+
     // Fetch pricing data from the internal API
     const pricingResponse = await fetch(
-      "https://api-internal.publicai.co/v1/model/info",
+      `${litellmBase}/v1/model/info`,
       {
         method: "GET",
         headers: {

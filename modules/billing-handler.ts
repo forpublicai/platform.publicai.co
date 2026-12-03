@@ -152,8 +152,10 @@ export async function billingHandler(
     const requestIdChunks = chunkArray(body.requestIds, BATCH_SIZE);
     context.log.info(`Split into ${requestIdChunks.length} batches of up to ${BATCH_SIZE} IDs (max ${MAX_CONCURRENCY} concurrent)`);
 
+    const litellmBase = environment.LITELLM_API_BASE || "https://api-internal.publicai.co";
+
     const fetchBatch = async (chunk: string[], index: number) => {
-      const spendLogsUrl = new URL("https://api-internal.publicai.co/spend/logs/v2");
+      const spendLogsUrl = new URL(`${litellmBase}/spend/logs/v2`);
       spendLogsUrl.searchParams.set("request_ids", chunk.join(","));
       spendLogsUrl.searchParams.set("start_date", startDateStr);
       spendLogsUrl.searchParams.set("end_date", endDateStr);

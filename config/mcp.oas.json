@@ -1,0 +1,649 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "version": "1.0.0",
+    "title": "Public AI Developer MCP Server"
+  },
+  "paths": {
+    "/mcp": {
+      "post": {
+        "summary": "Public AI MCP Server Endpoint",
+        "description": "Streamable HTTP Model Context Protocol (MCP) endpoint for Public AI model discovery, pricing, status, billing, credit top-ups, and lightweight inference.",
+        "operationId": "publicaiMcpServer",
+        "x-internal": true,
+        "x-zuplo-route": {
+          "corsPolicy": "anything-goes",
+          "handler": {
+            "export": "mcpServerHandler",
+            "module": "$import(@zuplo/runtime)",
+            "options": {
+              "name": "Public AI Developer MCP",
+              "version": "1.0.0",
+              "operations": [
+                { "file": "./config/mcp.oas.json", "id": "list_models" },
+                { "file": "./config/mcp.oas.json", "id": "get_model_details" },
+                { "file": "./config/mcp.oas.json", "id": "get_model_pricing" },
+                { "file": "./config/mcp.oas.json", "id": "get_service_status" },
+                { "file": "./config/mcp.oas.json", "id": "get_integration_snippet" },
+                { "file": "./config/mcp.oas.json", "id": "get_account_balance" },
+                { "file": "./config/mcp.oas.json", "id": "get_usage_summary" },
+                { "file": "./config/mcp.oas.json", "id": "get_billing_history" },
+                { "file": "./config/mcp.oas.json", "id": "top_up_credits" },
+                { "file": "./config/mcp.oas.json", "id": "get_payment_setup_url" },
+                { "file": "./config/mcp.oas.json", "id": "run_chat_completion" },
+                { "file": "./config/mcp.oas.json", "id": "resource_models" },
+                { "file": "./config/mcp.oas.json", "id": "resource_status" },
+                { "file": "./config/mcp.oas.json", "id": "resource_docs_llms" },
+                { "file": "./config/mcp.oas.json", "id": "prompt_recommend_model" },
+                { "file": "./config/mcp.oas.json", "id": "prompt_integrate_publicai" },
+                { "file": "./config/mcp.oas.json", "id": "prompt_check_billing_and_topup" }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "/_mcp/tools/list-models": {
+      "post": {
+        "operationId": "list_models",
+        "summary": "List available Public AI models",
+        "description": "List active Public AI developer API models with pricing ($/1M tokens), context length, capabilities, operational status, 30-day uptime, and Hugging Face repo ID. Supports filtering by provider, search query, capability, max price, context length, and operational status.",
+        "x-internal": true,
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "provider": { "type": "string", "description": "Filter by model owner prefix (e.g. 'swiss-ai', 'aisingapore', 'speakleash')." },
+                  "search": { "type": "string", "description": "Case-insensitive substring search against model ID or provider." },
+                  "capability": { "type": "string", "enum": ["chat", "vision", "tools", "reasoning"], "description": "Filter by model capability." },
+                  "max_input_price_per_million": { "type": "number", "description": "Maximum input cost in USD per 1M tokens." },
+                  "min_context_length": { "type": "integer", "description": "Minimum context length in tokens." },
+                  "only_operational": { "type": "boolean", "description": "If true, only return models currently operational." }
+                }
+              }
+            }
+          }
+        },
+        "x-zuplo-route": {
+          "corsPolicy": "none",
+          "handler": {
+            "export": "listModelsHandler",
+            "module": "$import(./modules/mcp/discovery)"
+          },
+          "mcp": {
+            "type": "tool",
+            "name": "list_models",
+            "annotations": {
+              "readOnlyHint": true,
+              "idempotentHint": true
+            }
+          }
+        }
+      }
+    },
+    "/_mcp/tools/get-model-details": {
+      "post": {
+        "operationId": "get_model_details",
+        "summary": "Get detailed info for a Public AI model",
+        "description": "Returns comprehensive pricing, context window, live operational status/TTFT, and enriched Hugging Face Hub metadata (license, languages, architecture, parameter count, downloads, optional README excerpt) for a specific Public AI model ID.",
+        "x-internal": true,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["model_id"],
+                "properties": {
+                  "model_id": { "type": "string", "description": "Public AI model ID (e.g. 'swiss-ai/apertus-v1.5-70b')." },
+                  "include_hf_readme": { "type": "boolean", "description": "If true, include a truncated excerpt of the Hugging Face model card README." }
+                }
+              }
+            }
+          }
+        },
+        "x-zuplo-route": {
+          "corsPolicy": "none",
+          "handler": {
+            "export": "getModelDetailsHandler",
+            "module": "$import(./modules/mcp/discovery)"
+          },
+          "mcp": {
+            "type": "tool",
+            "name": "get_model_details",
+            "annotations": {
+              "readOnlyHint": true,
+              "idempotentHint": true
+            }
+          }
+        }
+      }
+    },
+    "/_mcp/tools/get-model-pricing": {
+      "post": {
+        "operationId": "get_model_pricing",
+        "summary": "Get pricing and optional cost estimate for Public AI models",
+        "description": "Returns USD per 1M input/output token pricing for all or selected models, plus an optional estimated request cost when token counts are supplied.",
+        "x-internal": true,
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "model_ids": { "type": "array", "items": { "type": "string" }, "description": "Optional list of model IDs to compare." },
+                  "estimated_input_tokens": { "type": "integer", "description": "Optional input token count to estimate request cost." },
+                  "estimated_output_tokens": { "type": "integer", "description": "Optional output token count to estimate request cost." }
+                }
+              }
+            }
+          }
+        },
+        "x-zuplo-route": {
+          "corsPolicy": "none",
+          "handler": {
+            "export": "getModelPricingHandler",
+            "module": "$import(./modules/mcp/discovery)"
+          },
+          "mcp": {
+            "type": "tool",
+            "name": "get_model_pricing",
+            "annotations": {
+              "readOnlyHint": true,
+              "idempotentHint": true
+            }
+          }
+        }
+      }
+    },
+    "/_mcp/tools/get-service-status": {
+      "post": {
+        "operationId": "get_service_status",
+        "summary": "Get live operational status and uptime for Public AI models",
+        "description": "Returns real-time operational health, 30-day uptime percentage, and current/average time-to-first-token (TTFT) latency across all models or a specific model.",
+        "x-internal": true,
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "model_id": { "type": "string", "description": "Optional model ID to filter status." },
+                  "include_history": { "type": "boolean", "description": "If true, include 30-day historical uptime buckets." }
+                }
+              }
+            }
+          }
+        },
+        "x-zuplo-route": {
+          "corsPolicy": "none",
+          "handler": {
+            "export": "getServiceStatusHandler",
+            "module": "$import(./modules/mcp/discovery)"
+          },
+          "mcp": {
+            "type": "tool",
+            "name": "get_service_status",
+            "annotations": {
+              "readOnlyHint": true,
+              "idempotentHint": true
+            }
+          }
+        }
+      }
+    },
+    "/_mcp/tools/get-integration-snippet": {
+      "post": {
+        "operationId": "get_integration_snippet",
+        "summary": "Generate SDK or cURL integration code for Public AI",
+        "description": "Returns a ready-to-use code snippet for calling Public AI's OpenAI-compatible inference API with the correct base URL, model ID, and mandatory User-Agent header.",
+        "x-internal": true,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["model_id", "language"],
+                "properties": {
+                  "model_id": { "type": "string", "description": "Public AI model ID." },
+                  "language": { "type": "string", "enum": ["curl", "python_openai", "typescript_openai", "litellm", "vercel_ai_sdk"], "description": "Target SDK or language." },
+                  "streaming": { "type": "boolean", "description": "Whether to generate a streaming example." }
+                }
+              }
+            }
+          }
+        },
+        "x-zuplo-route": {
+          "corsPolicy": "none",
+          "handler": {
+            "export": "getIntegrationSnippetHandler",
+            "module": "$import(./modules/mcp/discovery)"
+          },
+          "mcp": {
+            "type": "tool",
+            "name": "get_integration_snippet",
+            "annotations": {
+              "readOnlyHint": true,
+              "idempotentHint": true
+            }
+          }
+        }
+      }
+    },
+    "/_mcp/tools/get-account-balance": {
+      "post": {
+        "operationId": "get_account_balance",
+        "summary": "Get authenticated user's wallet balance and billing status",
+        "description": "Returns the authenticated user's active Lago prepaid wallet balance, saved payment method summary, agentic top-up eligibility/limits, and Lago billing portal URL.",
+        "x-internal": true,
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "properties": {} }
+            }
+          }
+        },
+        "x-zuplo-route": {
+          "corsPolicy": "none",
+          "handler": {
+            "export": "getAccountBalanceHandler",
+            "module": "$import(./modules/mcp/billing)"
+          },
+          "policies": {
+            "inbound": ["mcp-auth-inbound"]
+          },
+          "mcp": {
+            "type": "tool",
+            "name": "get_account_balance",
+            "annotations": {
+              "readOnlyHint": true,
+              "idempotentHint": true
+            }
+          }
+        }
+      }
+    },
+    "/_mcp/tools/get-usage-summary": {
+      "post": {
+        "operationId": "get_usage_summary",
+        "summary": "Get current billing period usage or per-request spend",
+        "description": "Returns the authenticated user's current billing period token/spend usage from Lago, or exact per-request costs when request_ids are supplied.",
+        "x-internal": true,
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "period": { "type": "string", "enum": ["current_billing_period", "last_7_days"], "description": "Reporting period." },
+                  "request_ids": { "type": "array", "items": { "type": "string" }, "description": "Optional list of up to 80 inference request IDs to look up exact cost." }
+                }
+              }
+            }
+          }
+        },
+        "x-zuplo-route": {
+          "corsPolicy": "none",
+          "handler": {
+            "export": "getUsageSummaryHandler",
+            "module": "$import(./modules/mcp/billing)"
+          },
+          "policies": {
+            "inbound": ["mcp-auth-inbound"]
+          },
+          "mcp": {
+            "type": "tool",
+            "name": "get_usage_summary",
+            "annotations": {
+              "readOnlyHint": true,
+              "idempotentHint": true
+            }
+          }
+        }
+      }
+    },
+    "/_mcp/tools/get-billing-history": {
+      "post": {
+        "operationId": "get_billing_history",
+        "summary": "Get wallet transactions and invoices",
+        "description": "Returns paginated Lago wallet transactions (top-ups, starter grants) and invoices with download URLs.",
+        "x-internal": true,
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": { "type": "string", "enum": ["all", "transactions", "invoices"], "description": "Filter by transactions, invoices, or all." },
+                  "page": { "type": "integer", "description": "Page number (1-indexed)." },
+                  "per_page": { "type": "integer", "description": "Items per page (max 50)." }
+                }
+              }
+            }
+          }
+        },
+        "x-zuplo-route": {
+          "corsPolicy": "none",
+          "handler": {
+            "export": "getBillingHistoryHandler",
+            "module": "$import(./modules/mcp/billing)"
+          },
+          "policies": {
+            "inbound": ["mcp-auth-inbound"]
+          },
+          "mcp": {
+            "type": "tool",
+            "name": "get_billing_history",
+            "annotations": {
+              "readOnlyHint": true,
+              "idempotentHint": true
+            }
+          }
+        }
+      }
+    },
+    "/_mcp/tools/top-up-credits": {
+      "post": {
+        "operationId": "top_up_credits",
+        "summary": "Agentically top up prepaid wallet credits",
+        "description": "Purchases prepaid USD credits using the user's saved payment method via Lago and Stripe. Requires a unique idempotency_key (min 8 chars). Enforces per-call ($5-$100), daily cap ($200), and cooldown guardrails. Returns a Stripe checkout_url if no card is on file.",
+        "x-internal": true,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["amount_usd", "idempotency_key"],
+                "properties": {
+                  "amount_usd": { "type": "number", "description": "USD amount to top up ($5-$100)." },
+                  "idempotency_key": { "type": "string", "description": "Unique key (min 8 chars) to prevent duplicate charges on retry." },
+                  "reason": { "type": "string", "description": "Optional audit note explaining why the top-up was triggered." }
+                }
+              }
+            }
+          }
+        },
+        "x-zuplo-route": {
+          "corsPolicy": "none",
+          "handler": {
+            "export": "topUpCreditsHandler",
+            "module": "$import(./modules/mcp/billing)"
+          },
+          "policies": {
+            "inbound": ["mcp-auth-inbound"]
+          },
+          "mcp": {
+            "type": "tool",
+            "name": "top_up_credits",
+            "annotations": {
+              "readOnlyHint": false,
+              "destructiveHint": false,
+              "idempotentHint": true
+            }
+          }
+        }
+      }
+    },
+    "/_mcp/tools/get-payment-setup-url": {
+      "post": {
+        "operationId": "get_payment_setup_url",
+        "summary": "Get Stripe Checkout and Lago Billing Portal URLs",
+        "description": "Generates a Stripe Checkout URL for adding a payment method on file and returns the Lago customer billing portal URL.",
+        "x-internal": true,
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "properties": {} }
+            }
+          }
+        },
+        "x-zuplo-route": {
+          "corsPolicy": "none",
+          "handler": {
+            "export": "getPaymentSetupUrlHandler",
+            "module": "$import(./modules/mcp/billing)"
+          },
+          "policies": {
+            "inbound": ["mcp-auth-inbound"]
+          },
+          "mcp": {
+            "type": "tool",
+            "name": "get_payment_setup_url",
+            "annotations": {
+              "readOnlyHint": false,
+              "idempotentHint": false
+            }
+          }
+        }
+      }
+    },
+    "/_mcp/tools/run-chat-completion": {
+      "post": {
+        "operationId": "run_chat_completion",
+        "summary": "Run a lightweight chat completion on a Public AI model",
+        "description": "Executes a non-streaming chat completion against a Public AI model (capped at 4096 output tokens). Intended for testing models or short delegated tasks; use POST /v1/chat/completions directly for production or streaming workloads.",
+        "x-internal": true,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["model", "messages"],
+                "properties": {
+                  "model": { "type": "string", "description": "Public AI model ID (from list_models)." },
+                  "messages": {
+                    "type": "array",
+                    "description": "Chat messages array.",
+                    "items": {
+                      "type": "object",
+                      "required": ["role", "content"],
+                      "properties": {
+                        "role": { "type": "string", "enum": ["system", "user", "assistant"] },
+                        "content": { "type": "string" }
+                      }
+                    }
+                  },
+                  "temperature": { "type": "number", "description": "Sampling temperature (0-2)." },
+                  "max_tokens": { "type": "integer", "description": "Maximum output tokens (default 1024, max 4096)." }
+                }
+              }
+            }
+          }
+        },
+        "x-zuplo-route": {
+          "corsPolicy": "none",
+          "handler": {
+            "export": "runChatCompletionHandler",
+            "module": "$import(./modules/mcp/inference)"
+          },
+          "policies": {
+            "inbound": ["mcp-auth-inbound"]
+          },
+          "mcp": {
+            "type": "tool",
+            "name": "run_chat_completion",
+            "annotations": {
+              "readOnlyHint": false,
+              "destructiveHint": false,
+              "openWorldHint": true
+            }
+          }
+        }
+      }
+    },
+    "/_mcp/resources/models": {
+      "get": {
+        "operationId": "resource_models",
+        "summary": "Public AI active models catalog",
+        "description": "Live JSON catalog of active Public AI developer API models with pricing, context length, status, and Hugging Face repos.",
+        "x-internal": true,
+        "x-zuplo-route": {
+          "corsPolicy": "none",
+          "handler": {
+            "export": "modelsResourceHandler",
+            "module": "$import(./modules/mcp/resources-and-prompts)"
+          },
+          "mcp": {
+            "type": "resource",
+            "name": "publicai_models",
+            "uri": "publicai://models",
+            "mimeType": "application/json"
+          }
+        }
+      }
+    },
+    "/_mcp/resources/status": {
+      "get": {
+        "operationId": "resource_status",
+        "summary": "Public AI service status",
+        "description": "Live operational status and 30-day uptime telemetry for Public AI models.",
+        "x-internal": true,
+        "x-zuplo-route": {
+          "corsPolicy": "none",
+          "handler": {
+            "export": "statusResourceHandler",
+            "module": "$import(./modules/mcp/resources-and-prompts)"
+          },
+          "mcp": {
+            "type": "resource",
+            "name": "publicai_status",
+            "uri": "publicai://status",
+            "mimeType": "application/json"
+          }
+        }
+      }
+    },
+    "/_mcp/resources/docs-llms": {
+      "get": {
+        "operationId": "resource_docs_llms",
+        "summary": "Public AI Developer API Quick Reference",
+        "description": "Markdown developer quick reference for integrating Public AI's OpenAI-compatible API.",
+        "x-internal": true,
+        "x-zuplo-route": {
+          "corsPolicy": "none",
+          "handler": {
+            "export": "llmsDocsResourceHandler",
+            "module": "$import(./modules/mcp/resources-and-prompts)"
+          },
+          "mcp": {
+            "type": "resource",
+            "name": "publicai_docs_llms",
+            "uri": "publicai://docs/llms",
+            "mimeType": "text/markdown"
+          }
+        }
+      }
+    },
+    "/_mcp/prompts/recommend-model": {
+      "post": {
+        "operationId": "prompt_recommend_model",
+        "summary": "Recommend the best Public AI model for a use case",
+        "description": "Guided workflow to select the best Public AI model based on task, language, and budget.",
+        "x-internal": true,
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "use_case": { "type": "string", "description": "Description of the task or workload." },
+                  "languages": { "type": "string", "description": "Target languages (e.g. 'German, French, English')." },
+                  "budget_sensitivity": { "type": "string", "description": "Budget preference (e.g. 'low-cost', 'balanced', 'quality')." }
+                }
+              }
+            }
+          }
+        },
+        "x-zuplo-route": {
+          "corsPolicy": "none",
+          "handler": {
+            "export": "recommendModelPromptHandler",
+            "module": "$import(./modules/mcp/resources-and-prompts)"
+          },
+          "mcp": {
+            "type": "prompt",
+            "name": "recommend-model"
+          }
+        }
+      }
+    },
+    "/_mcp/prompts/integrate-publicai": {
+      "post": {
+        "operationId": "prompt_integrate_publicai",
+        "summary": "Integrate Public AI API into a codebase",
+        "description": "Guided workflow to configure Public AI's OpenAI-compatible API with the chosen SDK and model.",
+        "x-internal": true,
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "language": { "type": "string", "description": "Target SDK (curl, python_openai, typescript_openai, litellm, vercel_ai_sdk)." },
+                  "model_id": { "type": "string", "description": "Public AI model ID." }
+                }
+              }
+            }
+          }
+        },
+        "x-zuplo-route": {
+          "corsPolicy": "none",
+          "handler": {
+            "export": "integratePublicAiPromptHandler",
+            "module": "$import(./modules/mcp/resources-and-prompts)"
+          },
+          "mcp": {
+            "type": "prompt",
+            "name": "integrate-publicai"
+          }
+        }
+      }
+    },
+    "/_mcp/prompts/check-billing-and-topup": {
+      "post": {
+        "operationId": "prompt_check_billing_and_topup",
+        "summary": "Audit usage, check balance, and optionally top up credits",
+        "description": "Guided workflow to inspect wallet balance and usage, and top up credits if below a threshold.",
+        "x-internal": true,
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "min_balance_usd": { "type": "number", "description": "Minimum desired balance threshold in USD." }
+                }
+              }
+            }
+          }
+        },
+        "x-zuplo-route": {
+          "corsPolicy": "none",
+          "handler": {
+            "export": "checkBillingAndTopupPromptHandler",
+            "module": "$import(./modules/mcp/resources-and-prompts)"
+          },
+          "mcp": {
+            "type": "prompt",
+            "name": "check-billing-and-topup"
+          }
+        }
+      }
+    }
+  }
+}

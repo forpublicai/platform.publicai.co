@@ -82,6 +82,14 @@
       },
       "name": "add-inference-id-header",
       "policyType": "custom-code-outbound"
+    },
+    {
+      "handler": {
+        "export": "default",
+        "module": "$import(./modules/mcp-auth-policy)"
+      },
+      "name": "mcp-auth-inbound",
+      "policyType": "custom-code-inbound"
     }
   ]
 }
