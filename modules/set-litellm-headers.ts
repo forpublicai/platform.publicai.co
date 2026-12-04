@@ -145,13 +145,15 @@ export default async function (
   // Check if wallet balance is cached
   let cachedBalance = getCachedWalletBalance(userId);
 
+  const lagoBase = (environment.LAGO_API_BASE || "https://lago-api.publicai.co").replace(/\/+$/, "");
+
   // COLD PATH: If subscription not in cache, query subscription and wallet in PARALLEL
   if (!hasActiveSubscription) {
     context.log.info(`Subscription cache miss for user ${userId}, checking Lago...`);
 
     const [subscriptionRes, walletRes] = await Promise.all([
       fetch(
-        `${environment.LAGO_API_BASE}/api/v1/subscriptions?external_customer_id=${userId}&status=active`,
+        `${lagoBase}/api/v1/subscriptions?external_customer_id=${userId}&status=active`,
         {
           method: "GET",
           headers: {
@@ -161,7 +163,7 @@ export default async function (
         }
       ),
       fetch(
-        `${environment.LAGO_API_BASE}/api/v1/wallets?external_customer_id=${userId}`,
+        `${lagoBase}/api/v1/wallets?external_customer_id=${userId}`,
         {
           method: "GET",
           headers: {
@@ -214,7 +216,7 @@ export default async function (
     // If wallet balance was not in cache, fetch it now
     if (creditsBalance === null) {
       const checkWalletResponse = await fetch(
-        `${environment.LAGO_API_BASE}/api/v1/wallets?external_customer_id=${userId}`,
+        `${lagoBase}/api/v1/wallets?external_customer_id=${userId}`,
         {
           method: "GET",
           headers: {

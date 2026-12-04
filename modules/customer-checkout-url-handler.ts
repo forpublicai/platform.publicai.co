@@ -83,9 +83,11 @@ export default async function (
   context.log.info(`Found consumer: ${consumer.id}, name: ${userId} (using as Lago external_customer_id)`);
 
   try {
+    const lagoBase = (environment.LAGO_API_BASE || "https://lago-api.publicai.co").replace(/\/+$/, "");
+
     // Get customer checkout URL from Lago
     const checkoutUrlResponse = await fetch(
-      `${environment.LAGO_API_BASE}/api/v1/customers/${userId}/checkout_url`,
+      `${lagoBase}/api/v1/customers/${userId}/checkout_url`,
       {
         method: "POST",
         headers: {

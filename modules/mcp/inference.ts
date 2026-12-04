@@ -3,6 +3,7 @@ import {
   McpEnv,
   errorResponse,
   getEnv,
+  getLagoBase,
   getLitellmBase,
   jsonResponse,
   parseNumber,
@@ -57,10 +58,10 @@ export async function runChatCompletionHandler(
   const { userId } = resolved.identity;
 
   // Pre-flight Lago wallet balance check
-  if (env.LAGO_API_BASE && env.LAGO_API_KEY) {
+  if (env.LAGO_API_KEY) {
     try {
       const walletRes = await fetchFn(
-        `${env.LAGO_API_BASE}/api/v1/wallets?external_customer_id=${encodeURIComponent(userId)}`,
+        `${getLagoBase(env)}/api/v1/wallets?external_customer_id=${encodeURIComponent(userId)}`,
         {
           method: "GET",
           headers: {
