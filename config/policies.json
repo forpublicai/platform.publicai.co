@@ -5,9 +5,9 @@
         "export": "OpenIdJwtInboundPolicy",
         "module": "$import(@zuplo/runtime)",
         "options": {
-          "audience": "$env(AUTH0_AUDIENCE)",
-          "issuer": "$env(AUTH0_DOMAIN)/",
-          "jwkUrl": "$env(AUTH0_DOMAIN)/.well-known/jwks.json"
+          "audience": "https://docs.publicai.company/api",
+          "issuer": "https://login.publicai.co/",
+          "jwkUrl": "https://login.publicai.co/.well-known/jwks.json"
         }
       },
       "name": "open-id-jwt-auth-inbound",
