@@ -77,7 +77,6 @@ Model IDs use the format: `provider/model-name`
 
 ```bash
 curl -X GET https://api.publicai.co/v1/models \
-  -H "Authorization: Bearer YOUR_API_KEY" \
   -H "User-Agent: YourApp/1.0"
 ```
 
@@ -113,10 +112,9 @@ Each model entry includes:
 
 **Endpoint**: `GET /v1/models`
 
-**Description**: Returns a list of all available models with pricing and context length information.
+**Description**: Returns a list of all available models with pricing and context length information. No authentication required.
 
 **Required Headers**:
-- `Authorization: Bearer YOUR_API_KEY`
 - `User-Agent: YourApp/1.0`
 
 **Response**: Array of model objects with id, pricing, and context_length.

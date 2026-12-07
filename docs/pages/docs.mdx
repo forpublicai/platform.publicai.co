@@ -23,7 +23,6 @@ You can also list models programmatically:
 
 ```bash
 curl -X GET https://api.publicai.co/v1/models \
-  -H "Authorization: Bearer YOUR_API_KEY" \
   -H "User-Agent: MyApp/1.0"
 ```
 
@@ -34,7 +33,6 @@ curl -X GET https://api.publicai.co/v1/models \
   url="/v1/models"
   method="GET"
   headers={[
-    { name: "Authorization", defaultValue: "Bearer YOUR_API_KEY_HERE" },
     { name: "User-Agent", defaultValue: "MyApp/1.0" }
   ]}
 />

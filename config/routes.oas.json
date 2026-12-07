@@ -68,9 +68,7 @@
             "options": {}
           },
           "policies": {
-            "inbound": [
-              "api-key-inbound"
-            ]
+            "inbound": []
           }
         },
         "operationId": "d14aaaa6-d5c5-4734-82de-082ec6d536ed"
