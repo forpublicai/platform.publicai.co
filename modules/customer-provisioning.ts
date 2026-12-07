@@ -72,9 +72,11 @@ export async function provisionCustomer(
 
     context.log.info(`Consumer email: ${userEmail}, name: ${userName}`);
 
+    const lagoBase = (environment.LAGO_API_BASE || "https://lago-api.publicai.co").replace(/\/+$/, "");
+
     // Check if customer already exists in Lago
     const checkCustomerResponse = await fetch(
-      `${environment.LAGO_API_BASE}/api/v1/customers/${userId}`,
+      `${lagoBase}/api/v1/customers/${userId}`,
       {
         method: "GET",
         headers: {
@@ -89,7 +91,7 @@ export async function provisionCustomer(
     if (!customerExists) {
       // Create customer
       const createCustomerResponse = await fetch(
-        `${environment.LAGO_API_BASE}/api/v1/customers`,
+        `${lagoBase}/api/v1/customers`,
         {
           method: "POST",
           headers: {
@@ -137,7 +139,7 @@ export async function provisionCustomer(
 
     // Check if customer already has an active wallet before attempting creation
     const checkExistingWalletRes = await fetch(
-      `${environment.LAGO_API_BASE}/api/v1/wallets?external_customer_id=${userId}`,
+      `${lagoBase}/api/v1/wallets?external_customer_id=${userId}`,
       {
         method: "GET",
         headers: {
@@ -160,7 +162,7 @@ export async function provisionCustomer(
     if (!hasExistingWallet) {
       // Create wallet with $2 USD in credits
       const createWalletResponse = await fetch(
-        `${environment.LAGO_API_BASE}/api/v1/wallets`,
+        `${lagoBase}/api/v1/wallets`,
         {
           method: "POST",
           headers: {
@@ -192,7 +194,7 @@ export async function provisionCustomer(
 
     // Create subscription
     const createSubscriptionResponse = await fetch(
-      `${environment.LAGO_API_BASE}/api/v1/subscriptions`,
+      `${lagoBase}/api/v1/subscriptions`,
       {
         method: "POST",
         headers: {

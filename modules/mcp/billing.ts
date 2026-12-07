@@ -3,6 +3,7 @@ import {
   McpEnv,
   errorResponse,
   getEnv,
+  getLagoBase,
   getLitellmBase,
   isTopupAllowedForCaller,
   jsonResponse,
@@ -69,7 +70,7 @@ async function fetchStripeCards(
   fetchFn: typeof fetch
 ): Promise<{ hasPaymentMethod: boolean; summary?: Record<string, unknown> }> {
   try {
-    const customerRes = await fetchFn(`${env.LAGO_API_BASE}/api/v1/customers/${userId}`, {
+    const customerRes = await fetchFn(`${getLagoBase(env)}/api/v1/customers/${userId}`, {
       method: "GET",
       headers: {
         Authorization: `Bearer ${env.LAGO_API_KEY}`,
@@ -108,7 +109,7 @@ async function fetchStripeCards(
 
 async function fetchCheckoutUrl(userId: string, env: McpEnv, fetchFn: typeof fetch): Promise<string | null> {
   try {
-    const res = await fetchFn(`${env.LAGO_API_BASE}/api/v1/customers/${userId}/checkout_url`, {
+    const res = await fetchFn(`${getLagoBase(env)}/api/v1/customers/${userId}/checkout_url`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${env.LAGO_API_KEY}`,
@@ -125,7 +126,7 @@ async function fetchCheckoutUrl(userId: string, env: McpEnv, fetchFn: typeof fet
 
 async function fetchPortalUrl(userId: string, env: McpEnv, fetchFn: typeof fetch): Promise<string | null> {
   try {
-    const res = await fetchFn(`${env.LAGO_API_BASE}/api/v1/customers/${userId}/portal_url`, {
+    const res = await fetchFn(`${getLagoBase(env)}/api/v1/customers/${userId}/portal_url`, {
       method: "GET",
       headers: {
         Authorization: `Bearer ${env.LAGO_API_KEY}`,
@@ -157,7 +158,7 @@ export async function getAccountBalanceHandler(
   };
 
   const [walletsRes, stripeInfo, portalUrl] = await Promise.all([
-    fetchFn(`${env.LAGO_API_BASE}/api/v1/wallets?external_customer_id=${encodeURIComponent(userId)}`, {
+    fetchFn(`${getLagoBase(env)}/api/v1/wallets?external_customer_id=${encodeURIComponent(userId)}`, {
       method: "GET",
       headers: lagoHeaders,
     }),
@@ -250,7 +251,7 @@ export async function getUsageSummaryHandler(
 
   // Default: current billing period usage from Lago
   const usageRes = await fetchFn(
-    `${env.LAGO_API_BASE}/api/v1/customers/${encodeURIComponent(userId)}/current_usage?external_subscription_id=${encodeURIComponent(userId)}`,
+    `${getLagoBase(env)}/api/v1/customers/${encodeURIComponent(userId)}/current_usage?external_subscription_id=${encodeURIComponent(userId)}`,
     {
       method: "GET",
       headers: {
@@ -295,7 +296,7 @@ export async function getBillingHistoryHandler(
 
   if (type === "all" || type === "transactions") {
     const walletsRes = await fetchFn(
-      `${env.LAGO_API_BASE}/api/v1/wallets?external_customer_id=${encodeURIComponent(userId)}`,
+      `${getLagoBase(env)}/api/v1/wallets?external_customer_id=${encodeURIComponent(userId)}`,
       { method: "GET", headers: lagoHeaders }
     );
     if (walletsRes.ok) {
@@ -303,7 +304,7 @@ export async function getBillingHistoryHandler(
       const active = (walletsJson.wallets || []).find((w) => w.status === "active");
       if (active) {
         const txRes = await fetchFn(
-          `${env.LAGO_API_BASE}/api/v1/wallets/${active.lago_id}/wallet_transactions?page=${page}&per_page=${perPage}`,
+          `${getLagoBase(env)}/api/v1/wallets/${active.lago_id}/wallet_transactions?page=${page}&per_page=${perPage}`,
           { method: "GET", headers: lagoHeaders }
         );
         if (txRes.ok) {
@@ -316,7 +317,7 @@ export async function getBillingHistoryHandler(
 
   if (type === "all" || type === "invoices") {
     const invRes = await fetchFn(
-      `${env.LAGO_API_BASE}/api/v1/invoices?external_customer_id=${encodeURIComponent(userId)}&page=${page}&per_page=${perPage}`,
+      `${getLagoBase(env)}/api/v1/invoices?external_customer_id=${encodeURIComponent(userId)}&page=${page}&per_page=${perPage}`,
       { method: "GET", headers: lagoHeaders }
     );
     if (invRes.ok) {
@@ -427,7 +428,7 @@ export async function topUpCreditsHandler(
     "Content-Type": "application/json",
   };
   const walletRes = await fetchFn(
-    `${env.LAGO_API_BASE}/api/v1/wallets?external_customer_id=${encodeURIComponent(userId)}`,
+    `${getLagoBase(env)}/api/v1/wallets?external_customer_id=${encodeURIComponent(userId)}`,
     { method: "GET", headers: lagoHeaders }
   );
   if (!walletRes.ok) {
@@ -443,7 +444,7 @@ export async function topUpCreditsHandler(
     ? ` (${args.reason.trim().slice(0, 80)})`
     : "";
 
-  const txRes = await fetchFn(`${env.LAGO_API_BASE}/api/v1/wallet_transactions`, {
+  const txRes = await fetchFn(`${getLagoBase(env)}/api/v1/wallet_transactions`, {
     method: "POST",
     headers: lagoHeaders,
     body: JSON.stringify({

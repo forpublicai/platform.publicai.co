@@ -50,6 +50,11 @@ export function getLitellmBase(env?: McpEnv): string {
   return (e.LITELLM_API_BASE || "https://api-internal.publicai.co").replace(/\/+$/, "");
 }
 
+export function getLagoBase(env?: McpEnv): string {
+  const e = getEnv(env);
+  return (e.LAGO_API_BASE || "https://lago-api.publicai.co").replace(/\/+$/, "");
+}
+
 export function getStatusApiBase(env?: McpEnv): string {
   const e = getEnv(env);
   return (e.STATUS_API_BASE || "https://status.publicai.co").replace(/\/+$/, "");

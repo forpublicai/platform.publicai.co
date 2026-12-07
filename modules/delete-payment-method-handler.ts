@@ -106,9 +106,11 @@ export default async function (
   context.log.info(`Found consumer: ${consumer.id}, name: ${userId}`);
 
   try {
+    const lagoBase = (environment.LAGO_API_BASE || "https://lago-api.publicai.co").replace(/\/+$/, "");
+
     // Get Stripe customer ID from Lago
     const customerResponse = await fetch(
-      `${environment.LAGO_API_BASE}/api/v1/customers/${userId}`,
+      `${lagoBase}/api/v1/customers/${userId}`,
       {
         method: "GET",
         headers: {

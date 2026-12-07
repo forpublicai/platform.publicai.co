@@ -168,3 +168,25 @@ test("fails when Lago returns no transaction", async (t) => {
   assert.equal(result.success, false);
   assert.match(result.error ?? "", /No transaction returned/);
 });
+
+test("falls back to https://lago-api.publicai.co when LAGO_API_BASE is unset", async (t) => {
+  const originalFetch = global.fetch;
+  const prevBase = process.env.LAGO_API_BASE;
+  delete process.env.LAGO_API_BASE;
+  const { calls, fetch } = mockFetchRecording([
+    { ok: true, json: { wallets: [activeWallet] } },
+    { ok: true, json: { wallet_transactions: [{ lago_id: "tx-fallback" }] } },
+  ]);
+  global.fetch = fetch as any;
+  t.after(() => {
+    global.fetch = originalFetch;
+    if (prevBase === undefined) delete process.env.LAGO_API_BASE;
+    else process.env.LAGO_API_BASE = prevBase;
+  });
+
+  const result = await topUpWallet("customer-1", 5, makeContext());
+
+  assert.equal(result.success, true);
+  assert.equal(calls[0].url, "https://lago-api.publicai.co/api/v1/wallets?external_customer_id=customer-1");
+  assert.equal(calls[1].url, "https://lago-api.publicai.co/api/v1/wallet_transactions");
+});

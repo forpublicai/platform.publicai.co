@@ -88,9 +88,11 @@ export default async function (
   context.log.info(`Found consumer: ${consumer.id}, name: ${userId} (using as Lago external_customer_id)`);
 
   try {
+    const lagoBase = (environment.LAGO_API_BASE || "https://lago-api.publicai.co").replace(/\/+$/, "");
+
     // Fetch wallet balance from Lago API
     let checkWalletResponse = await fetch(
-      `${environment.LAGO_API_BASE}/api/v1/wallets?external_customer_id=${userId}`,
+      `${lagoBase}/api/v1/wallets?external_customer_id=${userId}`,
       {
         method: "GET",
         headers: {
@@ -154,7 +156,7 @@ export default async function (
 
       // Retry fetching wallet after provisioning
       checkWalletResponse = await fetch(
-        `${environment.LAGO_API_BASE}/api/v1/wallets?external_customer_id=${userId}`,
+        `${lagoBase}/api/v1/wallets?external_customer_id=${userId}`,
         {
           method: "GET",
           headers: {
@@ -195,7 +197,7 @@ export default async function (
     try {
       // Fetch customer details from Lago to get the Stripe customer ID
       const customerResponse = await fetch(
-        `${environment.LAGO_API_BASE}/api/v1/customers/${userId}`,
+        `${lagoBase}/api/v1/customers/${userId}`,
         {
           method: "GET",
           headers: {
@@ -246,7 +248,7 @@ export default async function (
     let currentUsage = null;
     try {
       const usageResponse = await fetch(
-        `${environment.LAGO_API_BASE}/api/v1/customers/${userId}/current_usage?external_subscription_id=${userId}`,
+        `${lagoBase}/api/v1/customers/${userId}/current_usage?external_subscription_id=${userId}`,
         {
           method: "GET",
           headers: {
@@ -271,7 +273,7 @@ export default async function (
     let portalUrl: string | null = null;
     try {
       const portalResponse = await fetch(
-        `${environment.LAGO_API_BASE}/api/v1/customers/${userId}/portal_url`,
+        `${lagoBase}/api/v1/customers/${userId}/portal_url`,
         {
           method: "GET",
           headers: {
@@ -306,7 +308,7 @@ export default async function (
 
       try {
         const transactionsResponse = await fetch(
-          `${environment.LAGO_API_BASE}/api/v1/wallets/${walletId}/wallet_transactions?per_page=20&page=1`,
+          `${lagoBase}/api/v1/wallets/${walletId}/wallet_transactions?per_page=20&page=1`,
           {
             method: "GET",
             headers: {

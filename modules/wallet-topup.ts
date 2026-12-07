@@ -25,9 +25,11 @@ export async function topUpWallet(
 ): Promise<WalletTopUpResult> {
   context.log.info(`Attempting to top up wallet for user ${userId} with amount $${amount.toFixed(2)}`);
 
+  const lagoBase = (environment.LAGO_API_BASE || "https://lago-api.publicai.co").replace(/\/+$/, "");
+
   // Get wallet ID for this customer
   const checkWalletResponse = await fetch(
-    `${environment.LAGO_API_BASE}/api/v1/wallets?external_customer_id=${userId}`,
+    `${lagoBase}/api/v1/wallets?external_customer_id=${userId}`,
     {
       method: "GET",
       headers: {
@@ -64,7 +66,7 @@ export async function topUpWallet(
   try {
     // Create wallet transaction (top-up)
     const topUpResponse = await fetch(
-      `${environment.LAGO_API_BASE}/api/v1/wallet_transactions`,
+      `${lagoBase}/api/v1/wallet_transactions`,
       {
         method: "POST",
         headers: {
