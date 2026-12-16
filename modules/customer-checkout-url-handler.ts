@@ -1,4 +1,8 @@
 import { ZuploContext, ZuploRequest, environment } from "@zuplo/runtime";
+import {
+  createZuploErrorResponse,
+  lookupConsumerBySub,
+} from "./zuplo-consumer";
 
 export default async function (
   request: ZuploRequest,
@@ -29,38 +33,13 @@ export default async function (
   context.log.info(`Authenticated user sub: ${authSub}`);
 
   // Look up the Zuplo consumer by querying the tag.sub
-  const checkConsumerResponse = await fetch(
-    `https://dev.zuplo.com/v1/accounts/${environment.ZP_ACCOUNT_NAME}/key-buckets/${environment.ZP_API_KEY_SERVICE_BUCKET_NAME}/consumers?tag.sub=${encodeURIComponent(authSub)}`,
-    {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${environment.ZP_DEVELOPER_API_KEY}`,
-      },
-    }
-  );
+  const lookupResult = await lookupConsumerBySub(authSub, context);
 
-  if (!checkConsumerResponse.ok) {
-    context.log.error("Failed to look up consumer from Zuplo");
-    return new Response(
-      JSON.stringify({
-        error: {
-          message: "Failed to look up user account",
-          type: "api_error"
-        }
-      }),
-      {
-        status: 500,
-        headers: {
-          "Content-Type": "application/json"
-        }
-      }
-    );
+  if (!lookupResult.ok) {
+    return createZuploErrorResponse(lookupResult.error, "envelope");
   }
 
-  const consumersData = await checkConsumerResponse.json();
-
-  if (!consumersData.data || consumersData.data.length === 0) {
+  if (!lookupResult.consumer) {
     context.log.warn(`No consumer found with tag.sub = ${authSub}`);
     return new Response(
       JSON.stringify({
@@ -78,7 +57,7 @@ export default async function (
     );
   }
 
-  const consumer = consumersData.data[0];
+  const consumer = lookupResult.consumer;
   const userId = consumer.name;
   context.log.info(`Found consumer: ${consumer.id}, name: ${userId} (using as Lago external_customer_id)`);
 
