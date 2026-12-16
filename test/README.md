@@ -38,10 +38,12 @@ Requires Node 22.6+ (type stripping and `module.register`).
 
 | Module | Cases |
 | --- | --- |
-| `modules/api-keys.ts` | missing email, existing-consumer key issuance, new-consumer creation, 500s for lookup / key creation / consumer creation |
+| `modules/api-keys.ts` | auth/JSON/email validation, existing-consumer key issuance, new-consumer creation, transient 5xx retry/recovery, 503/502 classification for lookup and POST mutations, missing env config |
 | `modules/auth0-helper.ts` | token + user lookup success, token failure, user lookup failure, network throw |
 | `modules/user-rate-limiter.ts` | free / plus / pro / enterprise limits, unknown-plan fallback, no-auth emergency limit |
+| `modules/wallet-balance-handler.ts` | auth check, header non-leakage, 404 `api_key_required`, transient lookup retry recovery, 503/502/network error mapping |
 | `modules/wallet-topup.ts` | paid vs granted credits, active-wallet selection, missing / inactive wallet, Lago lookup + transaction failures, empty transaction response |
+| `modules/zuplo-consumer.ts` (+ sibling handlers) | `Retry-After` parsing, body truncation, backoff retries, timeouts, 429/5xx/401/403/4xx/JSON/network classification, wallet-topup/checkout/delete-payment-method/provisioning/MCP integration |
 
 Tests stub `global.fetch` per case and restore it afterwards; no network
 calls are made.

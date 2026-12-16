@@ -1,4 +1,8 @@
 import { ZuploContext, ZuploRequest, environment } from "@zuplo/runtime";
+import {
+  createZuploErrorResponse,
+  lookupConsumerBySub,
+} from "../zuplo-consumer";
 
 export interface McpEnv {
   LITELLM_API_BASE?: string;
@@ -162,54 +166,38 @@ export async function resolveUserIdentity(
   }
 
   // Auth0 JWT: resolve tag.sub -> Zuplo consumer UUID
-  try {
-    const res = await fetchFn(
-      `https://dev.zuplo.com/v1/accounts/${env.ZP_ACCOUNT_NAME}/key-buckets/${env.ZP_API_KEY_SERVICE_BUCKET_NAME}/consumers?tag.sub=${encodeURIComponent(rawSub)}`,
-      {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${env.ZP_DEVELOPER_API_KEY}`,
-        },
-      }
-    );
+  const lookupResult = await lookupConsumerBySub(rawSub, context, {
+    env,
+    fetchFn,
+  });
 
-    if (!res.ok) {
-      context.log.error(`Failed to look up Zuplo consumer for sub ${rawSub}: ${res.status}`);
-      return {
-        ok: false,
-        response: errorResponse("Failed to look up user account", "api_error", 500),
-      };
-    }
-
-    const consumersData = (await res.json()) as { data?: Array<{ name: string; metadata?: Record<string, any> }> };
-    if (!consumersData.data || consumersData.data.length === 0) {
-      return {
-        ok: false,
-        response: errorResponse(
-          "No API account found. Create your first API key in the developer portal to enable billing and inference.",
-          "api_key_required",
-          404
-        ),
-      };
-    }
-
-    const consumer = consumersData.data[0];
-    return {
-      ok: true,
-      identity: {
-        userId: consumer.name,
-        authType: "jwt",
-        consumerMetadata: consumer.metadata || {},
-      },
-    };
-  } catch (err) {
-    context.log.error(`Error resolving user identity: ${err}`);
+  if (!lookupResult.ok) {
     return {
       ok: false,
-      response: errorResponse("Failed to resolve user identity", "server_error", 500),
+      response: createZuploErrorResponse(lookupResult.error, "envelope"),
     };
   }
+
+  if (!lookupResult.consumer) {
+    return {
+      ok: false,
+      response: errorResponse(
+        "No API account found. Create your first API key in the developer portal to enable billing and inference.",
+        "api_key_required",
+        404
+      ),
+    };
+  }
+
+  const consumer = lookupResult.consumer;
+  return {
+    ok: true,
+    identity: {
+      userId: consumer.name,
+      authType: "jwt",
+      consumerMetadata: consumer.metadata || {},
+    },
+  };
 }
 
 /**
