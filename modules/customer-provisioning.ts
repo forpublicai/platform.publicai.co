@@ -1,5 +1,6 @@
 import { ZuploContext, environment } from "@zuplo/runtime";
 import { getAuth0UserBySub } from "./auth0-helper";
+import { getConsumerByName } from "./zuplo-consumer";
 
 export interface ProvisionCustomerResult {
   success: boolean;
@@ -23,24 +24,17 @@ export async function provisionCustomer(
 ): Promise<ProvisionCustomerResult> {
   try {
     // Get consumer details from Zuplo
-    const getConsumerResponse = await fetch(
-      `https://dev.zuplo.com/v1/accounts/${environment.ZP_ACCOUNT_NAME}/key-buckets/${environment.ZP_API_KEY_SERVICE_BUCKET_NAME}/consumers/${userId}`,
-      {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${environment.ZP_DEVELOPER_API_KEY}`,
-        },
-      }
-    );
+    const consumerResult = await getConsumerByName(userId, context);
 
-    if (!getConsumerResponse.ok) {
-      const error = "Failed to get consumer from Zuplo";
-      context.log.error(error);
+    if (!consumerResult.ok) {
+      const statusDetail = consumerResult.error.upstreamStatus
+        ? ` HTTP ${consumerResult.error.upstreamStatus}`
+        : "";
+      const error = `Failed to get consumer from Zuplo (${consumerResult.error.category}${statusDetail})`;
       return { success: false, userId, error };
     }
 
-    const consumerResponse = await getConsumerResponse.json();
+    const consumerResponse = consumerResult.consumer;
     const userSubFromTags = consumerResponse.tags?.sub;
 
     // Try to get email and name from Auth0 first
