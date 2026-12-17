@@ -29,7 +29,7 @@ export async function topUpWallet(
 
   // Get wallet ID for this customer
   const checkWalletResponse = await fetch(
-    `${lagoBase}/api/v1/wallets?external_customer_id=${userId}`,
+    `${lagoBase}/api/v1/wallets?external_customer_id=${encodeURIComponent(userId)}`,
     {
       method: "GET",
       headers: {
@@ -65,6 +65,17 @@ export async function topUpWallet(
 
   try {
     // Create wallet transaction (top-up)
+    const walletTransactionPayload: Record<string, unknown> = {
+      wallet_id: walletId,
+      paid_credits: isGranted ? "0.0" : amount.toFixed(2),
+      granted_credits: isGranted ? amount.toFixed(2) : "0.0",
+      name: transactionName,
+    };
+
+    if (!isGranted) {
+      walletTransactionPayload.invoice_requires_successful_payment = true;
+    }
+
     const topUpResponse = await fetch(
       `${lagoBase}/api/v1/wallet_transactions`,
       {
@@ -74,12 +85,7 @@ export async function topUpWallet(
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          wallet_transaction: {
-            wallet_id: walletId,
-            paid_credits: isGranted ? "0.0" : amount.toFixed(2),
-            granted_credits: isGranted ? amount.toFixed(2) : "0.0",
-            name: transactionName
-          }
+          wallet_transaction: walletTransactionPayload
         })
       }
     );

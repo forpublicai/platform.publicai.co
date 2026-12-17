@@ -404,6 +404,10 @@ export const BillingPage = () => {
       setTopUpError("Minimum top-up amount is $1");
       return;
     }
+    if (amount > 1000) {
+      setTopUpError("Maximum top-up amount is $1,000");
+      return;
+    }
 
     setProcessingTopUp(true);
     setTopUpError(null);
@@ -427,7 +431,16 @@ export const BillingPage = () => {
       const topUpResponse = await fetch(signedTopUpRequest);
 
       if (!topUpResponse.ok) {
-        throw new Error("Failed to process top-up");
+        let errorMessage = "Failed to process top-up";
+        try {
+          const errData = await topUpResponse.json();
+          if (errData?.error?.message) {
+            errorMessage = errData.error.message;
+          }
+        } catch {
+          // Ignore JSON parse failure and fall back to generic message
+        }
+        throw new Error(errorMessage);
       }
 
       const transactionData = await topUpResponse.json();
@@ -1000,6 +1013,7 @@ export const BillingPage = () => {
                   id="topUpAmount"
                   type="number"
                   min="1"
+                  max="1000"
                   step="0.01"
                   value={topUpAmount}
                   onChange={(e) => setTopUpAmount(e.target.value)}
@@ -1008,7 +1022,7 @@ export const BillingPage = () => {
                 />
               </div>
               <p className="text-xs text-muted-foreground mt-2">
-                Minimum top-up amount is $1. Your payment method will be charged immediately.
+                Top-up amount must be between $1 and $1,000. Your payment method will be charged immediately.
               </p>
             </div>
 
@@ -1028,7 +1042,7 @@ export const BillingPage = () => {
               </button>
               <button
                 onClick={handleConfirmTopUp}
-                disabled={processingTopUp || !topUpAmount || parseFloat(topUpAmount) < 1}
+                disabled={processingTopUp || !topUpAmount || parseFloat(topUpAmount) < 1 || parseFloat(topUpAmount) > 1000}
                 className="px-4 py-2 text-primary-foreground bg-primary hover:bg-primary/90 rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {processingTopUp ? "Processing..." : "Confirm"}

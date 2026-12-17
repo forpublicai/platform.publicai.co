@@ -60,6 +60,7 @@ test("tops up an existing wallet as paid credits by default", async (t) => {
   assert.equal(tx.paid_credits, "5.00");
   assert.equal(tx.granted_credits, "0.0");
   assert.equal(tx.name, "Prepaid Top-up");
+  assert.equal(tx.invoice_requires_successful_payment, true);
 });
 
 test("sends granted credits instead of paid credits when isGranted is true", async (t) => {
@@ -78,6 +79,7 @@ test("sends granted credits instead of paid credits when isGranted is true", asy
   assert.equal(tx.granted_credits, "20.00");
   assert.equal(tx.paid_credits, "0.0");
   assert.equal(tx.name, "Bonus credits");
+  assert.equal(tx.invoice_requires_successful_payment, undefined);
 });
 
 test("tops up the active wallet when the customer also has inactive wallets", async (t) => {

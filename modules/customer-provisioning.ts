@@ -176,7 +176,8 @@ export async function provisionCustomer(
               rate_amount: "1.0",
               currency: "USD",
               granted_credits: "2.0",
-              transaction_name: "Welcome to Public AI!"
+              transaction_name: "Welcome to Public AI!",
+              invoice_requires_successful_payment: true
             }
           })
         }
