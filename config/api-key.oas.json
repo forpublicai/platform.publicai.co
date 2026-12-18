@@ -13,7 +13,7 @@
         "summary": "Create API Key",
         "description": "",
         "x-zuplo-route": {
-          "corsPolicy": "anything-goes",
+          "corsPolicy": "developer-portal-cors",
           "handler": {
             "export": "default",
             "module": "$import(./modules/api-keys)",
@@ -59,7 +59,7 @@
           }
         },
         "x-zuplo-route": {
-          "corsPolicy": "anything-goes",
+          "corsPolicy": "none",
           "handler": {
             "export": "billingHandler",
             "module": "$import(./modules/billing-handler)"
@@ -82,7 +82,7 @@
         "summary": "Upgrade a given users plan",
         "description": "",
         "x-zuplo-route": {
-          "corsPolicy": "anything-goes",
+          "corsPolicy": "none",
           "handler": {
             "export": "default",
             "module": "$import(./modules/upgrade-plan-handler)",
@@ -116,7 +116,7 @@
           }
         },
         "x-zuplo-route": {
-          "corsPolicy": "anything-goes",
+          "corsPolicy": "developer-portal-cors",
           "handler": {
             "export": "default",
             "module": "$import(./modules/wallet-balance-handler)"
@@ -161,7 +161,7 @@
           }
         },
         "x-zuplo-route": {
-          "corsPolicy": "anything-goes",
+          "corsPolicy": "developer-portal-cors",
           "handler": {
             "export": "default",
             "module": "$import(./modules/wallet-topup-handler)"
@@ -196,7 +196,7 @@
           }
         },
         "x-zuplo-route": {
-          "corsPolicy": "anything-goes",
+          "corsPolicy": "developer-portal-cors",
           "handler": {
             "export": "default",
             "module": "$import(./modules/customer-checkout-url-handler)"
@@ -242,7 +242,7 @@
           }
         },
         "x-zuplo-route": {
-          "corsPolicy": "anything-goes",
+          "corsPolicy": "developer-portal-cors",
           "handler": {
             "export": "default",
             "module": "$import(./modules/delete-payment-method-handler)"
@@ -277,7 +277,7 @@
           }
         },
         "x-zuplo-route": {
-          "corsPolicy": "anything-goes",
+          "corsPolicy": "public-readonly-cors",
           "handler": {
             "export": "default",
             "module": "$import(./modules/pricing-handler)"

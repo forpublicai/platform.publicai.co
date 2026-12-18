@@ -12,7 +12,7 @@
         "operationId": "publicaiMcpServer",
         "x-internal": true,
         "x-zuplo-route": {
-          "corsPolicy": "anything-goes",
+          "corsPolicy": "mcp-cors",
           "handler": {
             "export": "mcpServerHandler",
             "module": "$import(@zuplo/runtime)",

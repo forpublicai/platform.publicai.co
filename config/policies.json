@@ -105,5 +105,72 @@
       "name": "mcp-auth-inbound",
       "policyType": "custom-code-inbound"
     }
+  ],
+  "corsPolicies": [
+    {
+      "name": "developer-portal-cors",
+      "allowedOrigins": [
+        "https://platform.publicai.co",
+        "https://platform.ai-staging.chat"
+      ],
+      "allowedMethods": [
+        "GET",
+        "POST",
+        "DELETE",
+        "OPTIONS"
+      ],
+      "allowedHeaders": [
+        "Authorization",
+        "Content-Type",
+        "Accept"
+      ],
+      "exposeHeaders": [
+        "Content-Type"
+      ],
+      "allowCredentials": false,
+      "maxAge": 600
+    },
+    {
+      "name": "public-readonly-cors",
+      "allowedOrigins": [
+        "*"
+      ],
+      "allowedMethods": [
+        "GET",
+        "OPTIONS"
+      ],
+      "allowedHeaders": [
+        "Content-Type",
+        "Accept"
+      ],
+      "allowCredentials": false,
+      "maxAge": 600
+    },
+    {
+      "name": "mcp-cors",
+      "allowedOrigins": [
+        "*"
+      ],
+      "allowedMethods": [
+        "POST",
+        "GET",
+        "DELETE",
+        "OPTIONS"
+      ],
+      "allowedHeaders": [
+        "Authorization",
+        "Content-Type",
+        "Accept",
+        "Mcp-Session-Id",
+        "MCP-Protocol-Version",
+        "Last-Event-ID"
+      ],
+      "exposeHeaders": [
+        "Mcp-Session-Id",
+        "MCP-Protocol-Version"
+      ],
+      "allowCredentials": false,
+      "maxAge": 600
+    }
   ]
 }
