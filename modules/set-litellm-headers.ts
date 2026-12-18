@@ -121,11 +121,41 @@ async function resolveConsumerId(sub: string, context: ZuploContext): Promise<st
   return sub;
 }
 
+function invalidRequestResponse(message: string, code: string): Response {
+  return new Response(
+    JSON.stringify({
+      error: {
+        message,
+        type: "invalid_request_error",
+        param: null,
+        code,
+      },
+    }),
+    {
+      status: 400,
+      headers: {
+        "Content-Type": "application/json",
+      },
+    }
+  );
+}
+
 export default async function (
   request: ZuploRequest,
   context: ZuploContext
 ) {
-  const body = await request.json();
+  let body: Record<string, any>;
+  try {
+    body = await request.json();
+  } catch (err) {
+    context.log.warn(`Invalid JSON in request body: ${err}`);
+    return invalidRequestResponse("Invalid JSON in request body", "invalid_json");
+  }
+
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    context.log.warn("Request body must be a JSON object");
+    return invalidRequestResponse("Request body must be a JSON object", "invalid_request_error");
+  }
   
   context.log.info(`User data: ${JSON.stringify(request.user?.data)}`);
   
