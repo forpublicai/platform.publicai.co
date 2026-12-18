@@ -60,6 +60,20 @@
     },
     {
       "handler": {
+        "export": "RateLimitInboundPolicy",
+        "module": "$import(@zuplo/runtime)",
+        "options": {
+          "rateLimitBy": "ip",
+          "requestsAllowed": 60,
+          "timeWindowMinutes": 1,
+          "headerMode": "retry-after"
+        }
+      },
+      "name": "ip-rate-limit-public",
+      "policyType": "rate-limit-inbound"
+    },
+    {
+      "handler": {
         "export": "default",
         "module": "$import(./modules/bedrock-guardrail-policy)",
         "options": {}

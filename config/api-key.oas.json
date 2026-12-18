@@ -283,7 +283,9 @@
             "module": "$import(./modules/pricing-handler)"
           },
           "policies": {
-            "inbound": []
+            "inbound": [
+              "ip-rate-limit-public"
+            ]
           }
         },
         "operationId": "pricing-endpoint",
