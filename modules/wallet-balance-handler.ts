@@ -7,8 +7,6 @@ export default async function (
 ) {
   context.log.info("Wallet balance handler called");
   context.log.info(`Request URL: ${request.url}`);
-  context.log.info(`Request user: ${JSON.stringify(request.user)}`);
-  context.log.info(`Request headers: ${JSON.stringify([...request.headers.entries()])}`);
 
   // Check if user is authenticated via JWT
   if (!request.user?.sub) {
