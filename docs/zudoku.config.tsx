@@ -11,6 +11,12 @@ const config: ZudokuConfig = {
   },
   site: {
     title: "",
+    // Temporary outage notice. Remove this block when the API is back.
+    banner: {
+      message: "The Public AI API is down. We’re fixing it, and requests won’t go through until it’s back.",
+      color: "#000000",
+      dismissible: false,
+    },
     logo: {
       src: {
         light: "/public-ai-inference-utility-logo.svg",
