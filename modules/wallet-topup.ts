@@ -1,4 +1,5 @@
 import { ZuploContext, environment } from "@zuplo/runtime";
+import { withOriginHeaders } from "./origin-headers";
 
 export interface WalletTopUpResult {
   success: boolean;
@@ -32,10 +33,10 @@ export async function topUpWallet(
     `${lagoBase}/api/v1/wallets?external_customer_id=${encodeURIComponent(userId)}`,
     {
       method: "GET",
-      headers: {
+      headers: withOriginHeaders({
         "Authorization": `Bearer ${environment.LAGO_API_KEY}`,
         "Content-Type": "application/json"
-      }
+      })
     }
   );
 
@@ -80,10 +81,10 @@ export async function topUpWallet(
       `${lagoBase}/api/v1/wallet_transactions`,
       {
         method: "POST",
-        headers: {
+        headers: withOriginHeaders({
           "Authorization": `Bearer ${environment.LAGO_API_KEY}`,
           "Content-Type": "application/json"
-        },
+        }),
         body: JSON.stringify({
           wallet_transaction: walletTransactionPayload
         })

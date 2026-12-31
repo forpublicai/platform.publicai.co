@@ -1,4 +1,5 @@
 import { ZuploContext, ZuploRequest, environment } from "@zuplo/runtime";
+import { withOriginHeaders } from "./origin-headers";
 
 interface RawLiteLLMModelInfoEntry {
   model_name?: string;
@@ -74,10 +75,10 @@ export default async function (
       `${litellmBase}/v1/model/info`,
       {
         method: "GET",
-        headers: {
+        headers: withOriginHeaders({
           "Authorization": `Bearer ${environment.LITELLM_PRICING_KEY}`,
           "Content-Type": "application/json",
-        }
+        })
       }
     );
 

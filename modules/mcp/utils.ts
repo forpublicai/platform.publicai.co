@@ -8,6 +8,7 @@ export interface McpEnv {
   PUBLIC_API_BASE?: string;
   LAGO_API_BASE?: string;
   LAGO_API_KEY?: string;
+  PUBLICAI_ORIGIN_SECRET?: string;
   STRIPE_API_KEY?: string;
   HF_TOKEN?: string;
   ZP_ACCOUNT_NAME?: string;

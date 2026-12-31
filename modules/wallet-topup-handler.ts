@@ -1,5 +1,6 @@
 import { ZuploContext, ZuploRequest, environment } from "@zuplo/runtime";
 import { topUpWallet } from "./wallet-topup";
+import { withOriginHeaders } from "./origin-headers";
 
 export const MIN_TOPUP_AMOUNT = 1;
 export const MAX_TOPUP_AMOUNT = 1000;
@@ -118,10 +119,10 @@ export default async function (
       `${lagoBase}/api/v1/customers/${encodeURIComponent(userId)}`,
       {
         method: "GET",
-        headers: {
+        headers: withOriginHeaders({
           "Authorization": `Bearer ${environment.LAGO_API_KEY}`,
           "Content-Type": "application/json"
-        }
+        })
       }
     );
 

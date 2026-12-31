@@ -1,4 +1,5 @@
 import { ZuploContext, ZuploRequest, environment } from "@zuplo/runtime";
+import { withOriginHeaders } from "./origin-headers";
 
 export default async function (
   request: ZuploRequest,
@@ -90,10 +91,10 @@ export default async function (
       `${lagoBase}/api/v1/customers/${userId}/checkout_url`,
       {
         method: "POST",
-        headers: {
+        headers: withOriginHeaders({
           "Authorization": `Bearer ${environment.LAGO_API_KEY}`,
           "Content-Type": "application/json"
-        }
+        })
       }
     );
 

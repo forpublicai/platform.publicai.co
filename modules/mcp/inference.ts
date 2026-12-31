@@ -1,4 +1,5 @@
 import { ZuploContext, ZuploRequest } from "@zuplo/runtime";
+import { withOriginHeaders } from "../origin-headers";
 import {
   McpEnv,
   errorResponse,
@@ -64,10 +65,13 @@ export async function runChatCompletionHandler(
         `${getLagoBase(env)}/api/v1/wallets?external_customer_id=${encodeURIComponent(userId)}`,
         {
           method: "GET",
-          headers: {
-            Authorization: `Bearer ${env.LAGO_API_KEY}`,
-            "Content-Type": "application/json",
-          },
+          headers: withOriginHeaders(
+            {
+              Authorization: `Bearer ${env.LAGO_API_KEY}`,
+              "Content-Type": "application/json",
+            },
+            env.PUBLICAI_ORIGIN_SECRET
+          ),
         }
       );
       if (walletRes.ok) {
@@ -99,12 +103,15 @@ export async function runChatCompletionHandler(
 
   const res = await fetchFn(`${getLitellmBase(env)}/v1/chat/completions`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${env.LITELLM_DEVELOPER_API_KEY || ""}`,
-      "x-zuplo-user-id": userId,
-      "x-zuplo-subscription-id": userId,
-    },
+    headers: withOriginHeaders(
+      {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${env.LITELLM_DEVELOPER_API_KEY || ""}`,
+        "x-zuplo-user-id": userId,
+        "x-zuplo-subscription-id": userId,
+      },
+      env.PUBLICAI_ORIGIN_SECRET
+    ),
     body: JSON.stringify(litellmPayload),
   });
 

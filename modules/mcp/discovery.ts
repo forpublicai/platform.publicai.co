@@ -1,4 +1,5 @@
 import { ZuploContext, ZuploRequest } from "@zuplo/runtime";
+import { withOriginHeaders } from "../origin-headers";
 import {
   McpEnv,
   errorResponse,
@@ -106,10 +107,13 @@ export async function fetchEnrichedCatalog(
 ): Promise<{ ok: true; models: EnrichedModel[]; infoMap: Map<string, LiteLLMModelInfoItem> } | { ok: false; status: number; error: string }> {
   const env = getEnv(envOverride);
   const litellmBase = getLitellmBase(env);
-  const headers = {
-    Authorization: `Bearer ${env.LITELLM_PRICING_KEY || ""}`,
-    "Content-Type": "application/json",
-  };
+  const headers = withOriginHeaders(
+    {
+      Authorization: `Bearer ${env.LITELLM_PRICING_KEY || ""}`,
+      "Content-Type": "application/json",
+    },
+    env.PUBLICAI_ORIGIN_SECRET
+  );
 
   const [modelsRes, infoRes, statusResult] = await Promise.all([
     fetchFn(`${litellmBase}/v1/models`, { method: "GET", headers }),

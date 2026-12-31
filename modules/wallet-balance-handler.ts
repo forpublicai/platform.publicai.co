@@ -1,5 +1,6 @@
 import { ZuploContext, ZuploRequest, environment } from "@zuplo/runtime";
 import { provisionCustomer } from "./customer-provisioning";
+import { withOriginHeaders } from "./origin-headers";
 
 export default async function (
   request: ZuploRequest,
@@ -93,10 +94,10 @@ export default async function (
       `${lagoBase}/api/v1/wallets?external_customer_id=${userId}`,
       {
         method: "GET",
-        headers: {
+        headers: withOriginHeaders({
           "Authorization": `Bearer ${environment.LAGO_API_KEY}`,
           "Content-Type": "application/json"
-        }
+        })
       }
     );
 
@@ -157,10 +158,10 @@ export default async function (
         `${lagoBase}/api/v1/wallets?external_customer_id=${userId}`,
         {
           method: "GET",
-          headers: {
+          headers: withOriginHeaders({
             "Authorization": `Bearer ${environment.LAGO_API_KEY}`,
             "Content-Type": "application/json"
-          }
+          })
         }
       );
     }
@@ -198,10 +199,10 @@ export default async function (
         `${lagoBase}/api/v1/customers/${userId}`,
         {
           method: "GET",
-          headers: {
+          headers: withOriginHeaders({
             "Authorization": `Bearer ${environment.LAGO_API_KEY}`,
             "Content-Type": "application/json"
-          }
+          })
         }
       );
 
@@ -249,10 +250,10 @@ export default async function (
         `${lagoBase}/api/v1/customers/${userId}/current_usage?external_subscription_id=${userId}`,
         {
           method: "GET",
-          headers: {
+          headers: withOriginHeaders({
             "Authorization": `Bearer ${environment.LAGO_API_KEY}`,
             "Content-Type": "application/json"
-          }
+          })
         }
       );
 
@@ -274,10 +275,10 @@ export default async function (
         `${lagoBase}/api/v1/customers/${userId}/portal_url`,
         {
           method: "GET",
-          headers: {
+          headers: withOriginHeaders({
             "Authorization": `Bearer ${environment.LAGO_API_KEY}`,
             "Content-Type": "application/json"
-          }
+          })
         }
       );
 
@@ -309,10 +310,10 @@ export default async function (
           `${lagoBase}/api/v1/wallets/${walletId}/wallet_transactions?per_page=20&page=1`,
           {
             method: "GET",
-            headers: {
+            headers: withOriginHeaders({
               "Authorization": `Bearer ${environment.LAGO_API_KEY}`,
               "Content-Type": "application/json"
-            }
+            })
           }
         );
 

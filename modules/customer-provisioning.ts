@@ -1,5 +1,6 @@
 import { ZuploContext, environment } from "@zuplo/runtime";
 import { getAuth0UserBySub } from "./auth0-helper";
+import { withOriginHeaders } from "./origin-headers";
 
 export interface ProvisionCustomerResult {
   success: boolean;
@@ -79,10 +80,10 @@ export async function provisionCustomer(
       `${lagoBase}/api/v1/customers/${userId}`,
       {
         method: "GET",
-        headers: {
+        headers: withOriginHeaders({
           "Authorization": `Bearer ${environment.LAGO_API_KEY}`,
           "Content-Type": "application/json"
-        }
+        })
       }
     );
 
@@ -94,10 +95,10 @@ export async function provisionCustomer(
         `${lagoBase}/api/v1/customers`,
         {
           method: "POST",
-          headers: {
+          headers: withOriginHeaders({
             "Authorization": `Bearer ${environment.LAGO_API_KEY}`,
             "Content-Type": "application/json"
-          },
+          }),
           body: JSON.stringify({
             customer: {
               external_id: userId,
@@ -142,10 +143,10 @@ export async function provisionCustomer(
       `${lagoBase}/api/v1/wallets?external_customer_id=${userId}`,
       {
         method: "GET",
-        headers: {
+        headers: withOriginHeaders({
           "Authorization": `Bearer ${environment.LAGO_API_KEY}`,
           "Content-Type": "application/json"
-        }
+        })
       }
     );
 
@@ -165,10 +166,10 @@ export async function provisionCustomer(
         `${lagoBase}/api/v1/wallets`,
         {
           method: "POST",
-          headers: {
+          headers: withOriginHeaders({
             "Authorization": `Bearer ${environment.LAGO_API_KEY}`,
             "Content-Type": "application/json"
-          },
+          }),
           body: JSON.stringify({
             wallet: {
               external_customer_id: userId,
@@ -198,10 +199,10 @@ export async function provisionCustomer(
       `${lagoBase}/api/v1/subscriptions`,
       {
         method: "POST",
-        headers: {
+        headers: withOriginHeaders({
           "Authorization": `Bearer ${environment.LAGO_API_KEY}`,
           "Content-Type": "application/json"
-        },
+        }),
         body: JSON.stringify({
           subscription: {
             external_customer_id: userId,

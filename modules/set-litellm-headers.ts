@@ -1,6 +1,7 @@
 import {ZuploContext, ZuploRequest, environment} from "@zuplo/runtime";
 import { provisionCustomer } from "./customer-provisioning";
 import { topUpWallet } from "./wallet-topup";
+import { ORIGIN_SECRET_HEADER, withOriginHeaders } from "./origin-headers";
 
 // Auto top-up configuration - parsed from environment variable
 // Format: "userId:threshold:topupAmount,userId2:threshold:topupAmount"
@@ -131,7 +132,11 @@ export default async function (
   
   if (!request.user?.sub) {
     context.log.warn("No user.sub found, user field not added to body");
-    return new ZuploRequest(request, { body: JSON.stringify(body) });
+    const passthroughRequest = new ZuploRequest(request, { body: JSON.stringify(body) });
+    if (environment.PUBLICAI_ORIGIN_SECRET) {
+      passthroughRequest.headers.set(ORIGIN_SECRET_HEADER, environment.PUBLICAI_ORIGIN_SECRET);
+    }
+    return passthroughRequest;
   }
 
   const rawSub = request.user.sub;
@@ -156,20 +161,20 @@ export default async function (
         `${lagoBase}/api/v1/subscriptions?external_customer_id=${userId}&status=active`,
         {
           method: "GET",
-          headers: {
+          headers: withOriginHeaders({
             "Authorization": `Bearer ${environment.LAGO_API_KEY}`,
             "Content-Type": "application/json"
-          }
+          })
         }
       ),
       fetch(
         `${lagoBase}/api/v1/wallets?external_customer_id=${userId}`,
         {
           method: "GET",
-          headers: {
+          headers: withOriginHeaders({
             "Authorization": `Bearer ${environment.LAGO_API_KEY}`,
             "Content-Type": "application/json"
-          }
+          })
         }
       )
     ]);
@@ -219,10 +224,10 @@ export default async function (
         `${lagoBase}/api/v1/wallets?external_customer_id=${userId}`,
         {
           method: "GET",
-          headers: {
+          headers: withOriginHeaders({
             "Authorization": `Bearer ${environment.LAGO_API_KEY}`,
             "Content-Type": "application/json"
-          }
+          })
         }
       );
 
@@ -307,6 +312,9 @@ export default async function (
 
   if (environment.LITELLM_DEVELOPER_API_KEY) {
     newRequest.headers.set("Authorization", `Bearer ${environment.LITELLM_DEVELOPER_API_KEY}`);
+  }
+  if (environment.PUBLICAI_ORIGIN_SECRET) {
+    newRequest.headers.set(ORIGIN_SECRET_HEADER, environment.PUBLICAI_ORIGIN_SECRET);
   }
 
   // Set headers to pass user info to LiteLLM

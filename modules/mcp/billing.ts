@@ -1,4 +1,5 @@
 import { ZuploContext, ZuploRequest } from "@zuplo/runtime";
+import { withOriginHeaders } from "../origin-headers";
 import {
   McpEnv,
   errorResponse,
@@ -72,10 +73,13 @@ async function fetchStripeCards(
   try {
     const customerRes = await fetchFn(`${getLagoBase(env)}/api/v1/customers/${userId}`, {
       method: "GET",
-      headers: {
-        Authorization: `Bearer ${env.LAGO_API_KEY}`,
-        "Content-Type": "application/json",
-      },
+      headers: withOriginHeaders(
+        {
+          Authorization: `Bearer ${env.LAGO_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        env.PUBLICAI_ORIGIN_SECRET
+      ),
     });
     if (!customerRes.ok) return { hasPaymentMethod: false };
     const customerJson = (await customerRes.json()) as {
@@ -111,10 +115,13 @@ async function fetchCheckoutUrl(userId: string, env: McpEnv, fetchFn: typeof fet
   try {
     const res = await fetchFn(`${getLagoBase(env)}/api/v1/customers/${userId}/checkout_url`, {
       method: "POST",
-      headers: {
-        Authorization: `Bearer ${env.LAGO_API_KEY}`,
-        "Content-Type": "application/json",
-      },
+      headers: withOriginHeaders(
+        {
+          Authorization: `Bearer ${env.LAGO_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        env.PUBLICAI_ORIGIN_SECRET
+      ),
     });
     if (!res.ok) return null;
     const data = (await res.json()) as { customer?: { checkout_url?: string } };
@@ -128,10 +135,13 @@ async function fetchPortalUrl(userId: string, env: McpEnv, fetchFn: typeof fetch
   try {
     const res = await fetchFn(`${getLagoBase(env)}/api/v1/customers/${userId}/portal_url`, {
       method: "GET",
-      headers: {
-        Authorization: `Bearer ${env.LAGO_API_KEY}`,
-        "Content-Type": "application/json",
-      },
+      headers: withOriginHeaders(
+        {
+          Authorization: `Bearer ${env.LAGO_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        env.PUBLICAI_ORIGIN_SECRET
+      ),
     });
     if (!res.ok) return null;
     const data = (await res.json()) as { customer?: { portal_url?: string } };
@@ -152,10 +162,13 @@ export async function getAccountBalanceHandler(
   if (!resolved.ok) return resolved.response;
 
   const { userId } = resolved.identity;
-  const lagoHeaders = {
-    Authorization: `Bearer ${env.LAGO_API_KEY}`,
-    "Content-Type": "application/json",
-  };
+  const lagoHeaders = withOriginHeaders(
+    {
+      Authorization: `Bearer ${env.LAGO_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    env.PUBLICAI_ORIGIN_SECRET
+  );
 
   const [walletsRes, stripeInfo, portalUrl] = await Promise.all([
     fetchFn(`${getLagoBase(env)}/api/v1/wallets?external_customer_id=${encodeURIComponent(userId)}`, {
@@ -227,10 +240,13 @@ export async function getUsageSummaryHandler(
 
     const spendRes = await fetchFn(url.toString(), {
       method: "GET",
-      headers: {
-        Authorization: `Bearer ${env.LITELLM_PRICING_KEY}`,
-        "Content-Type": "application/json",
-      },
+      headers: withOriginHeaders(
+        {
+          Authorization: `Bearer ${env.LITELLM_PRICING_KEY}`,
+          "Content-Type": "application/json",
+        },
+        env.PUBLICAI_ORIGIN_SECRET
+      ),
     });
     if (!spendRes.ok) {
       return errorResponse("Failed to fetch request spend logs", "api_error", 502);
@@ -254,10 +270,13 @@ export async function getUsageSummaryHandler(
     `${getLagoBase(env)}/api/v1/customers/${encodeURIComponent(userId)}/current_usage?external_subscription_id=${encodeURIComponent(userId)}`,
     {
       method: "GET",
-      headers: {
-        Authorization: `Bearer ${env.LAGO_API_KEY}`,
-        "Content-Type": "application/json",
-      },
+      headers: withOriginHeaders(
+        {
+          Authorization: `Bearer ${env.LAGO_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        env.PUBLICAI_ORIGIN_SECRET
+      ),
     }
   );
   if (!usageRes.ok) {
@@ -286,10 +305,13 @@ export async function getBillingHistoryHandler(
   const perPage = Math.min(50, Math.max(1, Number(args.per_page) || 20));
   const { userId } = resolved.identity;
 
-  const lagoHeaders = {
-    Authorization: `Bearer ${env.LAGO_API_KEY}`,
-    "Content-Type": "application/json",
-  };
+  const lagoHeaders = withOriginHeaders(
+    {
+      Authorization: `Bearer ${env.LAGO_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    env.PUBLICAI_ORIGIN_SECRET
+  );
 
   let walletTransactions: unknown[] = [];
   let invoices: unknown[] = [];
@@ -423,10 +445,13 @@ export async function topUpCreditsHandler(
   }
 
   // 5. Look up active wallet & create Lago wallet transaction
-  const lagoHeaders = {
-    Authorization: `Bearer ${env.LAGO_API_KEY}`,
-    "Content-Type": "application/json",
-  };
+  const lagoHeaders = withOriginHeaders(
+    {
+      Authorization: `Bearer ${env.LAGO_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    env.PUBLICAI_ORIGIN_SECRET
+  );
   const walletRes = await fetchFn(
     `${getLagoBase(env)}/api/v1/wallets?external_customer_id=${encodeURIComponent(userId)}`,
     { method: "GET", headers: lagoHeaders }

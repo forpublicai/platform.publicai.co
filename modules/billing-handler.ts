@@ -1,4 +1,5 @@
 import { ZuploContext, ZuploRequest, environment } from "@zuplo/runtime";
+import { withOriginHeaders } from "./origin-headers";
 
 interface BillingRequest {
   requestIds: string[];
@@ -164,11 +165,11 @@ export async function billingHandler(
         spendLogsUrl.toString(),
         {
           method: "GET",
-          headers: {
+          headers: withOriginHeaders({
             "Authorization": `Bearer ${environment.LITELLM_PRICING_KEY}`,
             "Content-Type": "application/json",
             "Accept-Encoding": "gzip, deflate, br"
-          }
+          })
         },
         3,    // maxRetries
         45000 // timeoutMs (45s)
