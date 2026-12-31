@@ -73,3 +73,19 @@ header.sticky > div:nth-child(2) {
     padding-bottom: 1rem;
   }
 }
+
+/* When the site banner is on, keep it flush with the top of the page and move
+   the header's top spacing below it. No effect once the banner is removed. */
+header.sticky:has(> div:first-child) {
+  padding-top: 0;
+}
+
+header.sticky > div:first-child + div {
+  padding-top: 0.75rem;
+}
+
+@media (min-width: 1024px) {
+  header.sticky > div:first-child + div {
+    padding-top: 1rem;
+  }
+}
