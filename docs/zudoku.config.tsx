@@ -160,6 +160,12 @@ const config: ZudokuConfig = {
         { type: "link", to: "/settings/api-keys", label: "API Keys" },
       ],
     },
+    {
+      type: "link",
+      to: "https://publicai.co",
+      label: "Public AI Home",
+      icon: "house",
+    },
   ],
   redirects: [
     { from: "/", to: "/docs" },
